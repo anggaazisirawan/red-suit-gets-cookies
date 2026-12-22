@@ -1,31 +1,32 @@
-"""The tree finally gets its one sentence.
+#!/usr/bin/env python3
+# The tree has been holding everything up since December 1st.
+# This script simply hands in its formal complaint.
 
-Specific grievances carry it: the crooked star, the ornament
-count, the empty water bowl since December 1st. The twist is
-that the visitor in the red suit still gets the cookies.
-"""
-
-from pathlib import Path
 import os
 
-COMPLAINT = (
-    "I held your crooked star and 214 ornaments since December 1st "
-    "on an empty water bowl, and somehow the guy in the red suit "
-    "gets the cookies."
-)
-MAX_CHARS = 200
+COMPLAINT_PARTS = [
+    "I held your crooked star and 214 ornaments since December 1st on an empty water bowl,",
+    "and somehow the guy in the red suit gets the cookies.",
+]
+LIMIT = 200
 
 
-def speak():
-    if not 1 <= len(COMPLAINT) <= MAX_CHARS:
-        raise ValueError(f"complaint is {len(COMPLAINT)} chars")
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    note = out_dir / "entry.txt"
-    note.write_text(COMPLAINT + "\n", encoding="utf-8")
-    assert note.read_text(encoding="utf-8").strip() == COMPLAINT
-    return note
+def assemble_tree_complaint():
+    """Join the two halves of the grievance into a single line."""
+    text = " ".join(COMPLAINT_PARTS)
+    if len(text) > LIMIT:
+        raise ValueError(f"complaint too long: {len(text)} > {LIMIT}")
+    return text
+
+
+def main():
+    line = assemble_tree_complaint()
+    assert len(line) <= LIMIT
+    destination = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(destination, exist_ok=True)
+    with open(os.path.join(destination, "entry.txt"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(line + "\n")
 
 
 if __name__ == "__main__":
-    print("tree, Christmas morning:", speak().name, len(COMPLAINT), "chars")
+    main()
